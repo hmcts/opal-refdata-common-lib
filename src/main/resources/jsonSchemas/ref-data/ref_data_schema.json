@@ -479,7 +479,7 @@
         },
         "application_synonym": {
           "type": ["string", "null"],
-          "enum": ["APPLICANT", null]
+          "enum": ["Applicant", null]
         },
         "exparte": {
           "type": ["boolean", "null"]
@@ -559,7 +559,7 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "$comment": "Offence:OffenceRevision.CivilAppDataMandatoryFieldValidation",
+          "$comment": "Offence:OffenceRevision.CivilAppLinkTypeMandatoryFieldValidation",
           "if": {
             "properties": {
               "offence_source": {
@@ -568,34 +568,109 @@
             }
           },
           "then": {
-            "required": ["jurisdiction", "hearing_code", "link_type", "active_offence_order", "summons_template_type", "breach_type"],
+            "required": ["link_type"],
+            "properties": {
+              "link_type": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Offence:OffenceRevision.CivilAppBreachTypeMandatoryFieldValidation",
+          "if": {
+            "properties": {
+              "offence_source": {
+                "const": "APPS"
+              }
+            }
+          },
+          "then": {
+            "required": ["breach_type"],
+            "properties": {
+              "breach_type": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Offence:OffenceRevision.CivilAppJurisdictionMandatoryFieldValidation",
+          "if": {
+            "properties": {
+              "offence_source": {
+                "const": "APPS"
+              }
+            }
+          },
+          "then": {
+            "required": ["jurisdiction"],
             "properties": {
               "jurisdiction": {
                 "not": {
                   "type": "null"
                 }
-              },
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Offence:OffenceRevision.CivilAppHearingTypeMandatoryFieldValidation",
+          "if": {
+            "properties": {
+              "offence_source": {
+                "const": "APPS"
+              }
+            }
+          },
+          "then": {
+            "required": ["hearing_code"],
+            "properties": {
               "hearing_code": {
                 "not": {
                   "type": "null"
                 }
-              },
-              "link_type": {
-                "not": {
-                  "type": "null"
-                }
-              },
-              "active_offence_order": {
-                "not": {
-                  "type": "null"
-                }
-              },
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Offence:OffenceRevision.CivilAppSummonsTemplateTypeMandatoryFieldValidation",
+          "if": {
+            "properties": {
+              "offence_source": {
+                "const": "APPS"
+              }
+            }
+          },
+          "then": {
+            "required": ["summons_template_type"],
+            "properties": {
               "summons_template_type": {
                 "not": {
                   "type": "null"
                 }
-              },
-              "breach_type": {
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Offence:OffenceRevision.CivilAppActiveOffenceOrderMandatoryFieldValidation",
+          "if": {
+            "properties": {
+              "offence_source": {
+                "const": "APPS"
+              }
+            }
+          },
+          "then": {
+            "required": ["active_offence_order"],
+            "properties": {
+              "active_offence_order": {
                 "not": {
                   "type": "null"
                 }
@@ -611,7 +686,12 @@
       "properties": {
         "result_code": {
           "type": "string",
-          "maxLength": 6
+          "maxLength": 6,
+          "x-unique-keys": [
+            {
+              "name": "EnforcementResultRevisionUniqueKey"
+            }
+          ]
         },
         "result_title": {
           "type": "string",
@@ -630,7 +710,7 @@
         },
         "imposition_category": {
           "type": ["string", "null"],
-          "enum": ["Victim Surcharge", "Legal Aid", "Crown Prosecution Costs", "Fines", "Compensation", "Fund", "Costs", "Court Charge", "Witness Expenses & Central Fund", null]
+          "enum": ["Victim Surcharge", "Legal Aid", "Crown Prosecution Costs", "Fines", "Compensation", "Costs", "Court Charge", "Witness Expenses & Central Fund", null]
         },
         "imposition_allocation_priority": {
           "type": ["integer", "null"]
@@ -695,7 +775,7 @@
           "enum": ["SELECTED", "ALL"]
         },
         "next_permitted_action_count": {
-          "type": "integer"
+          "type": ["integer", "null"]
         },
         "requires_lja": {
           "type": "boolean"
@@ -710,6 +790,9 @@
           "type": "string",
           "enum": ["Submitted", "Error", "Not Published", "Inactive", "Active", "Added to Release Package", "Future", "Superseded"]
         },
+        "active": {
+          "type": "boolean"
+        },
         "result_parameters": {
           "type": ["array", "null"],
           "items": {
@@ -723,7 +806,7 @@
           }
         }
       },
-      "required": ["disallow_ttp_extension", "allow_payment_terms", "lists_monies", "requires_lja", "requires_enforcer", "generates_a_hearing", "result_title", "auto_enforcement", "imposition", "preserve_last_enforcement_on_ttp_extension", "enforcement_on_hold", "generates_a_warrant", "imposition_accruing", "requires_employment_data", "next_permitted_actions_type", "enforcement", "enforcement_override", "further_enforcement_disallowed", "next_permitted_action_count", "result_code", "further_enforcement_warning_required", "publishing_status", "prevent_payment_card", "result_type", "collection_order", "allow_additional_action", "manual_enforcement"],
+      "required": ["disallow_ttp_extension", "allow_payment_terms", "active", "lists_monies", "requires_lja", "requires_enforcer", "generates_a_hearing", "result_title", "auto_enforcement", "imposition", "preserve_last_enforcement_on_ttp_extension", "enforcement_on_hold", "generates_a_warrant", "imposition_accruing", "requires_employment_data", "enforcement", "enforcement_override", "further_enforcement_disallowed", "result_code", "further_enforcement_warning_required", "publishing_status", "prevent_payment_card", "result_type", "collection_order", "allow_additional_action", "manual_enforcement", "next_permitted_actions_type"],
       "additionalProperties": false,
       "allOf": [
         {
@@ -788,7 +871,7 @@
           ]
         },
         {
-          "$comment": "Result:EnforcementResultRevision.CheckNextPermitted",
+          "$comment": "Result:EnforcementResultRevision.CheckNextPermittedValidation",
           "anyOf": [
             {
               "properties": {
@@ -866,16 +949,32 @@
         },
         {
           "$comment": "Result:EnforcementResultRevision.CheckImpositionAndEnforcement",
-          "not": {
-            "properties": {
-              "imposition": {
-                "const": true
-              },
-              "enforcement": {
-                "const": true
+          "allOf": [
+            {
+              "not": {
+                "properties": {
+                  "imposition": {
+                    "const": true
+                  },
+                  "enforcement": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "imposition": {
+                    "const": false
+                  },
+                  "enforcement": {
+                    "const": false
+                  }
+                }
               }
             }
-          }
+          ]
         },
         {
           "$comment": "Result:EnforcementResultRevision.CheckMandatoryImpositionFields",
@@ -968,7 +1067,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text-5", "text-60", "menu-radio", "menu-checkbox", "integer", "date", "text-1000", "decimal-2dp", "text-100", "menu-autocomplete"]
+          "enum": ["text-60", "menu-radio", "menu-checkbox", "integer", "date", "text-1000", "decimal", "text-100", "menu-autocomplete"]
         },
         "mandatory": {
           "type": "boolean"
@@ -1001,71 +1100,148 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "$comment": "Result:EnforcementResultParameter.CheckAPIField",
-          "anyOf": [
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["menu-autocomplete"]
+              }
+            }
+          },
+          "then": {
+            "required": ["apidata"],
+            "properties": {
+              "apidata": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["menu-radio", "menu-checkbox"]
+              }
+            }
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "options": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "EnforcementParameter.SetDefaultParameterMinMax",
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["menu-checkbox", "menu-autocomplete", "menu-radio", "text-60", "text-100", "text-1000", "date"]
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "properties": {
+                  "type": {
+                    "enum": ["menu-checkbox", "menu-autocomplete", "menu-radio"]
+                  },
+                  "max": {
+                    "const": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": ["text-60"]
+                  },
+                  "max": {
+                    "const": 60
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": ["text-100"]
+                  },
+                  "max": {
+                    "const": 100
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": ["text-1000"]
+                  },
+                  "max": {
+                    "const": 1000
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": ["date"]
+                  },
+                  "max": {
+                    "const": 0
+                  },
+                  "min": {
+                    "const": 0
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "EnforcementParameter.SetApiDataAndOptions",
+          "allOf": [
             {
-              "allOf": [
-                {
-                  "properties": {
-                    "type": {
-                      "enum": ["menu-autocomplete", "menu-checkbox", "menu-radio"]
+              "if": {
+                "properties": {
+                  "type": {
+                    "not": {
+                      "enum": ["menu-autocomplete"]
                     }
                   }
-                },
-                {
-                  "anyOf": [
-                    {
-                      "required": ["apidata"],
-                      "properties": {
-                        "apidata": {
-                          "not": {
-                            "type": "null"
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "properties": {
-                        "options": {
-                          "minItems": 1,
-                          "not": {
-                            "type": "null"
-                          }
-                        }
-                      },
-                      "required": ["options"]
-                    }
-                  ]
                 }
-              ]
+              },
+              "then": {
+                "properties": {
+                  "apidata": {
+                    "type": "null"
+                  }
+                }
+              }
             },
             {
-              "allOf": [
-                {
-                  "properties": {
-                    "type": {
-                      "not": {
-                        "enum": ["menu-autocomplete", "menu-checkbox", "menu-radio"]
-                      }
-                    },
-                    "options": {
-                      "maxItems": 0
-                    }
-                  }
-                },
-                {
-                  "not": {
-                    "required": ["apidata"],
-                    "properties": {
-                      "apidata": {
-                        "not": {
-                          "type": "null"
-                        }
-                      }
+              "if": {
+                "properties": {
+                  "type": {
+                    "not": {
+                      "enum": ["menu-checkbox", "menu-radio"]
                     }
                   }
                 }
-              ]
+              },
+              "then": {
+                "properties": {
+                  "options": {
+                    "type": "null"
+                  }
+                }
+              }
             }
           ]
         }
@@ -1088,7 +1264,9 @@
       "type": "object",
       "properties": {
         "prosecutor_code": {
-          "type": ["integer", "null"],
+          "type": ["string", "null"],
+          "maxLength": 4,
+          "pattern": "^[0-9]{1,3}$",
           "x-unique-keys": [
             {
               "name": "ProsecutorCodeUniqueKey"
@@ -1707,10 +1885,11 @@
       "type": "object",
       "properties": {
         "enforcer_code": {
-          "type": ["integer", "null"],
+          "type": "integer",
+          "$comment": "Organisation:Organisation.EnforcerCodeRequiredValidation",
           "x-unique-keys": [
             {
-              "name": "EnforcersUniqueKey"
+              "name": "EnforceCodeUniqueKey"
             }
           ]
         },
@@ -1760,7 +1939,7 @@
           }
         }
       },
-      "required": ["name", "publishing_status", "start_date"],
+      "required": ["name", "publishing_status", "start_date", "enforcer_code"],
       "additionalProperties": false
     },
     "centralAuthorityRecord": {
@@ -1830,7 +2009,7 @@
           "maxLength": 35,
           "x-unique-keys": [
             {
-              "name": "MajorCreditorsUniqueKey"
+              "name": "MajorCreditorsNameUniqueKey"
             }
           ]
         },
@@ -1882,12 +2061,22 @@
         "short_name": {
           "type": "string",
           "maxLength": 4,
-          "$comment": "Organisation:Organisation.MajorCreditorCodeValidation"
+          "$comment": "Organisation:Organisation.MajorCreditorCodeValidation",
+          "x-unique-keys": [
+            {
+              "name": "MajorCreditorCodeUniqueKey"
+            }
+          ]
         },
         "addresses": {
           "type": ["array", "null"],
           "items": {
-            "$ref": "#/$defs/orgAddress"
+            "$ref": "#/$defs/orgAddress",
+            "properties": {
+              "address_line_1": {
+                "maxLength": 35
+              }
+            }
           }
         },
         "contact_information": {
@@ -2052,22 +2241,22 @@
           ]
         },
         "court_fee_description": {
-          "type": ["string", "null"],
+          "type": "string",
           "maxLength": 50
         },
         "court_fee_amount": {
-          "type": ["number", "null"]
+          "type": "number"
         },
         "statistics_code": {
-          "type": ["string", "null"],
-          "maxLength": 10
+          "type": "string",
+          "enum": ["Test 1", "Test 2"]
         },
         "publishing_status": {
-          "type": ["string", "null"],
-          "enum": ["Superseded", "Future", "Active", "Inactive", "Submitted", "Not Published", "Added to Release Package", "Error", null]
+          "type": "string",
+          "enum": ["Superseded", "Future", "Active", "Inactive", "Submitted", "Not Published", "Added to Release Package", "Error"]
         },
         "start_date": {
-          "type": ["string", "null"],
+          "type": "string",
           "format": "date"
         },
         "end_date": {
@@ -2075,7 +2264,7 @@
           "format": "date"
         }
       },
-      "required": ["court_fee_code"],
+      "required": ["start_date", "publishing_status", "court_fee_description", "court_fee_amount", "statistics_code", "court_fee_code"],
       "additionalProperties": false
     }
   },
