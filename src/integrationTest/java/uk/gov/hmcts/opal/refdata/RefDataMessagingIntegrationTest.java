@@ -125,8 +125,8 @@ class RefDataMessagingIntegrationTest {
     }
 
     @Test
-    void processMessage_updatesExistingRefDataFromPayload() {
-        String payload = message(1L, "Original Prison", "2 New Road", "NW1 1AA");
+    void processMessage_updatesExistingPrisonFromPayload() {
+        String payload = prisonMessage(1L, "Original Prison", "2 New Road", "NW1 1AA");
         publishAndWait(payload);
 
         puller.pullSessionMessages();
@@ -142,8 +142,8 @@ class RefDataMessagingIntegrationTest {
     }
 
     @Test
-    void processMessage_completesMessageWhenNoHandlerExistsForDataProduct() {
-        String payload = message(1L, "MajorCreditor", "Ignored Prison", "2 New Road", "NW1 1AA");
+    void processMessage_completesMajorCreditorMessageWhenNoHandlerExists() {
+        String payload = majorCreditorMessage(1L, "Example Creditor");
         publishAndWait(payload);
 
         puller.pullSessionMessages();
@@ -174,9 +174,9 @@ class RefDataMessagingIntegrationTest {
 
     @Test
     void processMessage_stopsProcessingSessionWhenMiddlePayloadIsInvalid() {
-        String processedPayload = message(1L, "Original Prison", "2 New Road", "NW1 1AA");
+        String processedPayload = prisonMessage(1L, "Original Prison", "2 New Road", "NW1 1AA");
         String invalidPayload = "{xx}";
-        String unprocessedPayload = message(2L, "Unprocessed Prison", "3 New Road", "NW1 2AA");
+        String unprocessedPayload = prisonMessage(2L, "Unprocessed Prison", "3 New Road", "NW1 2AA");
         publishAndWait(processedPayload, invalidPayload, unprocessedPayload);
 
         assertThatThrownBy(puller::pullSessionMessages)
@@ -200,33 +200,39 @@ class RefDataMessagingIntegrationTest {
             assertThat(emulator.peekQueueMessages()).containsExactly(payloads));
     }
 
-    private static String message(long id, String name, String addressLine1, String postcode) {
-        return message(id, "Prison", name, addressLine1, postcode);
+    private static String prisonMessage(long id, String name, String addressLine1, String postcode) {
+        String record = """
+            {
+              "name": "%s",
+              "publishing_status": "Active",
+              "start_date": "2026-01-01",
+              "addresses": [{
+                "address_type": "PRIS",
+                "address_line_1": "%s",
+                "postcode": "%s"
+              }]
+            }
+            """.formatted(name, addressLine1, postcode);
+        return message(id, "Prison", record);
     }
 
-    private static String message(long id, String dataProduct, String name, String addressLine1, String postcode) {
-        String record = "MajorCreditor".equals(dataProduct)
-            ? """
-                {
-                  "name": "%s",
-                  "publishing_status": "Active",
-                  "start_date": "2026-01-01",
-                  "business_unit": "1234",
-                  "short_name": "MC01"
-                }
-                """.formatted(name)
-            : """
-                {
-                  "name": "%s",
-                  "publishing_status": "Active",
-                  "start_date": "2026-01-01",
-                  "addresses": [{
-                    "address_type": "PRIS",
-                    "address_line_1": "%s",
-                    "postcode": "%s"
-                  }]
-                }
-                """.formatted(name, addressLine1, postcode);
+    private static String majorCreditorMessage(long id, String name) {
+        String record = """
+            {
+              "name": "%s",
+              "publishing_status": "Active",
+              "start_date": "2026-01-01",
+              "business_unit": "80",
+              "MajorCreditorCode": "MC01",
+              "sort_code": "123456",
+              "account_name": "Test Account",
+              "bank_account_number": "1234567890"
+            }
+            """.formatted(name);
+        return message(id, "MajorCreditor", record);
+    }
+
+    private static String message(long id, String dataProduct, String record) {
         return """
             {
               "header": {
