@@ -456,6 +456,10 @@
           "type": ["string", "null"],
           "enum": ["Not Published", "Active", "Submitted", "Added to Release Package", "Inactive", "Error", "Future", "Superseded", null]
         },
+        "offence_type": {
+          "type": ["string", "null"],
+          "maxLength": 2
+        },
         "offence_source": {
           "type": "string",
           "enum": ["NSD", "PNLD", "APPS", "MOJ"]
@@ -948,6 +952,24 @@
           ]
         },
         {
+          "$comment": "Result:EnforcementResultRevision.CheckNextPermittedActionsType",
+          "anyOf": [
+            {
+              "not": {
+                "properties": {
+                  "enforcement": {
+                    "const": true
+                  },
+                  "manual_enforcement": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            {}
+          ]
+        },
+        {
           "$comment": "Result:EnforcementResultRevision.CheckImpositionAndEnforcement",
           "allOf": [
             {
@@ -1083,7 +1105,7 @@
         },
         "hint": {
           "type": ["string", "null"],
-          "maxLength": 500
+          "maxLength": 200
         },
         "apidata": {
           "type": ["string", "null"],
@@ -1142,12 +1164,25 @@
           "if": {
             "properties": {
               "type": {
-                "enum": ["menu-checkbox", "menu-autocomplete", "menu-radio", "text-60", "text-100", "text-1000", "date"]
+                "enum": ["date", "menu-checkbox", "menu-autocomplete", "menu-radio", "text-60", "text-100", "text-1000"]
               }
             }
           },
           "then": {
             "oneOf": [
+              {
+                "properties": {
+                  "type": {
+                    "enum": ["date"]
+                  },
+                  "max": {
+                    "const": 0
+                  },
+                  "min": {
+                    "const": 0
+                  }
+                }
+              },
               {
                 "properties": {
                   "type": {
@@ -1185,19 +1220,6 @@
                   },
                   "max": {
                     "const": 1000
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "type": {
-                    "enum": ["date"]
-                  },
-                  "max": {
-                    "const": 0
-                  },
-                  "min": {
-                    "const": 0
                   }
                 }
               }
@@ -1594,7 +1616,7 @@
                   "const": "Email Address"
                 },
                 "contact_value": {
-                  "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+                  "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
                 }
               }
             },
@@ -1743,7 +1765,7 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "$comment": "Court:Court.CourtLocationCodeValidation (per stepper)",
+          "$comment": "Court:Court.CourtLocationCodeCrownValidation (per stepper)",
           "if": {
             "properties": {
               "lja_type": {
@@ -1754,7 +1776,7 @@
           "then": {
             "properties": {
               "lja_location_code": {
-                "pattern": "^[A-Z](?:01|02|03|04|05|06|07|10|11|12|13|14|16|17|20|21|22|23|30|31|32|33|34|35|36|37|40|41|42|43|44|45|46|47|48|50|52|53|54|55|60|61)[A-Z]{2}\\d{2}$"
+                "pattern": "^C(?:01|03|04|05|06|07|10|11|12|13|14|16|17|20|21|22|23|30|31|32|33|34|35|36|37|40|41|42|43|44|45|46|47|50|52|53|54|55|60|61|62|63)[A-Z]{2}\\d{2}$"
               }
             }
           }
@@ -1770,7 +1792,7 @@
           "maxLength": 4000,
           "x-unique-keys": [
             {
-              "name": "PrisonsUniqueKey"
+              "name": "CSDSOrganisationUniqueKey"
             }
           ]
         },
@@ -1886,7 +1908,7 @@
       "properties": {
         "enforcer_code": {
           "type": "integer",
-          "$comment": "Organisation:Organisation.EnforcerCodeRequiredValidation",
+          "exclusiveMinimum": 0,
           "x-unique-keys": [
             {
               "name": "EnforceCodeUniqueKey"
@@ -2039,8 +2061,14 @@
         },
         "business_unit": {
           "type": "string",
-          "enum": ["1234", "5678"],
-          "$comment": "Organisation:Organisation.MajorCreditorBusinessUnitMandatory"
+          "enum": ["80", "89", "109", "11", "77", "73", "96", "138", "112", "9", "128", "103", "129", "47", "24", "130", "38", "66", "78", "29", "139", "21", "28", "82", "26", "110", "60", "36", "92", "52", "119", "14", "125", "8", "12", "97", "30", "57", "31", "10", "45", "107", "105", "113", "22", "99", "5", "124", "135", "116", "65", "106", "126", "61"],
+          "$comment": "Organisation:Organisation.MajorCreditorBusinessUnitMandatory",
+          "x-unique-keys": [
+            {
+              "name": "MajorCreditorUniqueKey",
+              "key": ["MajorCreditorCode", "business_unit"]
+            }
+          ]
         },
         "account_name": {
           "type": ["string", "null"],
@@ -2048,23 +2076,21 @@
         },
         "sort_code": {
           "type": ["string", "null"],
-          "maxLength": 6,
-          "$comment": "Organisation:Organisation.BankAccountSortCodeMustBe6",
-          "minLength": 6
+          "maxLength": 6
         },
         "bank_account_number": {
           "type": ["string", "null"],
           "maxLength": 10,
-          "$comment": "Organisation:Organisation.BankAccountNumberMustBe10",
-          "minLength": 10
+          "pattern": "^[0-9]{10}$"
         },
-        "short_name": {
+        "MajorCreditorCode": {
           "type": "string",
           "maxLength": 4,
           "$comment": "Organisation:Organisation.MajorCreditorCodeValidation",
           "x-unique-keys": [
             {
-              "name": "MajorCreditorCodeUniqueKey"
+              "name": "MajorCreditorUniqueKey",
+              "key": ["MajorCreditorCode", "business_unit"]
             }
           ]
         },
@@ -2086,9 +2112,30 @@
           }
         }
       },
-      "required": ["name", "publishing_status", "start_date", "business_unit", "short_name"],
+      "required": ["name", "publishing_status", "start_date", "business_unit", "MajorCreditorCode"],
       "additionalProperties": false,
       "allOf": [
+        {
+          "$comment": "Organisation:Organisation.BankAccountSortCodeMustBe6Validation",
+          "allOf": [
+            {
+              "properties": {
+                "sort_code": {
+                  "minLength": 6
+                }
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "sort_code": {
+                    "pattern": "[A-Za-z]"
+                  }
+                }
+              }
+            }
+          ]
+        },
         {
           "$comment": "Organisation:Organisation.BankDataValidation",
           "anyOf": [
