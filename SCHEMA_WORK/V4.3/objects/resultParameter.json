@@ -1,0 +1,331 @@
+{
+      "title": "Result parameter",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text-60", "menu-radio", "menu-checkbox", "integer", "date", "text-1000", "decimal", "text-100", "menu-autocomplete"]
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "min": {
+          "type": "integer",
+          "enum": [0, 1]
+        },
+        "max": {
+          "type": "integer",
+          "x-rules": [
+            {
+              "name": "CheckMax",
+              "op": ">=",
+              "right": "options",
+              "compare_as": "array_length",
+              "when": {
+                "type": ["menu-checkbox"]
+              }
+            },
+            {
+              "name": "MinAndMaxValidation",
+              "op": ">=",
+              "right": "min",
+              "compare_as": "number"
+            }
+          ]
+        },
+        "language_dependent": {
+          "type": "boolean"
+        },
+        "hint": {
+          "type": ["string", "null"],
+          "maxLength": 200
+        },
+        "apidata": {
+          "type": ["string", "null"],
+          "enum": ["courts", "enforcers", "prisons", null]
+        },
+        "options": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["mandatory", "prompt", "language_dependent", "name", "min", "max", "type"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["menu-autocomplete"]
+              }
+            }
+          },
+          "then": {
+            "required": ["apidata"],
+            "properties": {
+              "apidata": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["menu-radio", "menu-checkbox"]
+              }
+            }
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "options": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Result:EnforcementParameter.CheckAPIField",
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "properties": {
+                    "type": {
+                      "enum": ["menu-radio", "menu-checkbox"]
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": ["apidata"],
+                    "properties": {
+                      "apidata": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "const": "menu-autocomplete"
+                },
+                "options": {
+                  "maxItems": 0
+                }
+              }
+            },
+            {
+              "allOf": [
+                {
+                  "properties": {
+                    "type": {
+                      "not": {
+                        "enum": ["menu-autocomplete", "menu-checkbox", "menu-radio"]
+                      }
+                    },
+                    "options": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": ["apidata"],
+                    "properties": {
+                      "apidata": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "$comment": "Result:EnforcementParameter.CheckMax",
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": ["menu-autocomplete", "menu-radio"]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "max": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": ["text-60"]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "max": {
+                    "maximum": 60
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": ["text-100"]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "max": {
+                    "maximum": 100
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": ["text-1000"]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "max": {
+                    "maximum": 1000
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$comment": "Result:EnforcementParameter.MandatoryAPIData",
+          "anyOf": [
+            {
+              "properties": {
+                "type": {
+                  "not": {
+                    "const": "menu-autocomplete"
+                  }
+                }
+              },
+              "required": ["type"]
+            },
+            {
+              "required": ["apidata"],
+              "properties": {
+                "apidata": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$comment": "Result:EnforcementParameter.MandatoryOptions",
+          "anyOf": [
+            {
+              "properties": {
+                "type": {
+                  "not": {
+                    "enum": ["menu-checkbox", "menu-radio"]
+                  }
+                }
+              },
+              "required": ["type"]
+            },
+            {
+              "required": ["options"],
+              "properties": {
+                "options": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$comment": "EnforcementParameter.SetApiDataAndOptions",
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "not": {
+                      "enum": ["menu-autocomplete"]
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "apidata": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "not": {
+                      "enum": ["menu-checkbox", "menu-radio"]
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "options": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }

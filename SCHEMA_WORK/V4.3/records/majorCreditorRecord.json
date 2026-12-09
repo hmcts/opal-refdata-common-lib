@@ -1,0 +1,252 @@
+{
+      "title": "Major creditor record",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 35,
+          "x-unique-keys": [
+            {
+              "name": "MajorCreditorsNameUniqueKey"
+            }
+          ]
+        },
+        "welsh_name": {
+          "type": ["string", "null"],
+          "maxLength": 4000
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "end_date": {
+          "type": ["string", "null"],
+          "format": "date",
+          "x-rules": [
+            {
+              "name": "EndDateNotEarlierThanStartDateValidation",
+              "op": ">=",
+              "right": "start_date",
+              "compare_as": "date"
+            }
+          ]
+        },
+        "publishing_status": {
+          "type": "string",
+          "enum": ["Future", "Error", "Submitted", "Inactive", "Superseded", "Active", "Not Published", "Added to Release Package"]
+        },
+        "business_unit": {
+          "type": "string",
+          "enum": ["80", "89", "109", "11", "77", "73", "96", "138", "112", "9", "128", "103", "129", "47", "24", "130", "38", "66", "78", "29", "139", "21", "28", "82", "26", "110", "60", "36", "92", "52", "119", "14", "125", "8", "12", "97", "30", "57", "31", "10", "45", "107", "105", "113", "22", "99", "5", "124", "135", "116", "65", "106", "126", "61"],
+          "$comment": "Organisation:Organisation.MajorCreditorBusinessUnitMandatory",
+          "x-unique-keys": [
+            {
+              "name": "MajorCreditorUniqueKey",
+              "key": ["MajorCreditorCode", "business_unit"]
+            }
+          ]
+        },
+        "account_name": {
+          "type": ["string", "null"],
+          "maxLength": 18
+        },
+        "sort_code": {
+          "type": ["string", "null"],
+          "maxLength": 6
+        },
+        "bank_account_number": {
+          "type": ["string", "null"],
+          "maxLength": 10,
+          "pattern": "^[0-9]{10}$"
+        },
+        "MajorCreditorCode": {
+          "type": "string",
+          "maxLength": 4,
+          "$comment": "Organisation:Organisation.MajorCreditorCodeValidation",
+          "x-unique-keys": [
+            {
+              "name": "MajorCreditorUniqueKey",
+              "key": ["MajorCreditorCode", "business_unit"]
+            }
+          ]
+        },
+        "addresses": {
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/$defs/orgAddress",
+            "properties": {
+              "address_line_1": {
+                "maxLength": 35
+              }
+            }
+          }
+        },
+        "contact_information": {
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/$defs/orgContactInformation"
+          }
+        }
+      },
+      "required": ["name", "publishing_status", "start_date", "business_unit", "MajorCreditorCode"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "Organisation:Organisation.BankAccountSortCodeMustBe6Validation",
+          "allOf": [
+            {
+              "properties": {
+                "sort_code": {
+                  "minLength": 6
+                }
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "sort_code": {
+                    "pattern": "[A-Za-z]"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$comment": "Organisation:Organisation.BankDataValidation",
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "not": {
+                    "required": ["account_name"],
+                    "properties": {
+                      "account_name": {
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": ["bank_account_number"],
+                    "properties": {
+                      "bank_account_number": {
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": ["sort_code"],
+                    "properties": {
+                      "sort_code": {
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "required": ["account_name", "bank_account_number", "sort_code"],
+              "properties": {
+                "account_name": {
+                  "minLength": 1,
+                  "not": {
+                    "type": "null"
+                  }
+                },
+                "bank_account_number": {
+                  "minLength": 1,
+                  "not": {
+                    "type": "null"
+                  }
+                },
+                "sort_code": {
+                  "minLength": 1,
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$comment": "Organisation:Organisation.BankAccountDetailsValidation",
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "not": {
+                    "required": ["account_name"],
+                    "properties": {
+                      "account_name": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": ["sort_code"],
+                    "properties": {
+                      "sort_code": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": ["bank_account_number"],
+                    "properties": {
+                      "bank_account_number": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "required": ["account_name", "sort_code", "bank_account_number"],
+              "properties": {
+                "account_name": {
+                  "not": {
+                    "type": "null"
+                  }
+                },
+                "sort_code": {
+                  "not": {
+                    "type": "null"
+                  }
+                },
+                "bank_account_number": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
